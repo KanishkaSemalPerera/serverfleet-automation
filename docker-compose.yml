@@ -1,0 +1,53 @@
+x-server: &server
+  build: ./servers
+  image: serverfleet-server:latest
+  restart: unless-stopped
+
+services:
+  web1:
+    <<: *server
+    hostname: web1
+    networks: [vpc-a]
+    ports: ["2221:22", "8081:80"]
+
+  web2:
+    <<: *server
+    hostname: web2
+    networks: [vpc-a]
+    ports: ["2222:22", "8082:80"]
+
+  app1:
+    <<: *server
+    hostname: app1
+    networks: [vpc-b]
+    ports: ["2223:22", "8083:80"]
+
+  app2:
+    <<: *server
+    hostname: app2
+    networks: [vpc-b]
+    ports: ["2224:22", "8084:80"]
+
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports: ["9090:9090"]
+    networks: [vpc-a, vpc-b]
+
+  grafana:
+    image: grafana/grafana:latest
+    volumes:
+      - ./monitoring/grafana/datasource.yml:/etc/grafana/provisioning/datasources/datasource.yml:ro
+    ports: ["3000:3000"]
+    networks: [vpc-a]
+
+networks:
+  vpc-a:
+    ipam:
+      config:
+        - subnet: 10.10.1.0/24
+  vpc-b:
+    ipam:
+      config:
+        - subnet: 10.20.1.0/24
