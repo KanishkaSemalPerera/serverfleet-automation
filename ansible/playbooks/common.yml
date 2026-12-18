@@ -1,0 +1,32 @@
+- name: Common setup for all servers
+  hosts: all
+  become: true
+  tasks:
+    - name: Update apt cache
+      ansible.builtin.apt:
+        update_cache: true
+        cache_valid_time: 3600
+
+    - name: Install basic tools
+      ansible.builtin.apt:
+        name: [curl, vim, htop]
+        state: present
+
+    - name: Create devops user
+      ansible.builtin.user:
+        name: devops
+        shell: /bin/bash
+        groups: sudo
+        append: true
+
+    - name: Copy disk check script
+      ansible.builtin.copy:
+        src: ../../scripts/disk-check.sh
+        dest: /usr/local/bin/disk-check.sh
+        mode: "0755"
+
+    - name: Run disk check every hour
+      ansible.builtin.cron:
+        name: disk check
+        minute: "0"
+        job: "/usr/local/bin/disk-check.sh >> /var/log/disk-check.log 2>&1"
