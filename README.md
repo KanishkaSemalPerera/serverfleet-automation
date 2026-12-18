@@ -93,7 +93,7 @@ bash scripts/fleet-health.sh
 
 ## Screenshot
 
-![Grafana dashboard](docs/grafana-dashboard.png)
+![Grafana dashboard](docs/grafana-dashboard-v2.png)
 ## What I learned
 
 - Managing many servers means **automation**, not logging in to each one.
